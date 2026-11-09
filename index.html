@@ -681,6 +681,8 @@ header .sub{color:var(--muted);font-size:13px;margin-top:2px}
 #main{display:grid;grid-template-columns:290px 1fr;min-height:0;position:relative}
 #side{overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:10px 12px 20px}
 #side h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px}
+.reset{display:inline-flex;align-items:center;gap:6px;margin:2px 0 4px;padding:6px 14px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.reset:hover{background:var(--ink);color:#fff}
 .proj{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 7px;font:inherit;color:inherit;cursor:pointer}
 .proj:hover{background:#eef3f6}
 .proj.on{background:#e3eef7;border-color:#b9d3e8}
@@ -727,6 +729,7 @@ summary{cursor:pointer;font-weight:600}
 </header>
 <div id="main">
   <aside id="side">
+    <button class="reset" id="reset" title="Zoom out to the whole subbasin">&#8634; Reset view</button>
     <div id="list"></div>
     <h2>Map layers</h2>
     <div class="layers" id="layers"></div>
@@ -890,6 +893,7 @@ function select(id){
   document.getElementById('detail').classList.add('open');
   document.getElementById('detail').scrollTop = 0;
 }
+document.getElementById('reset').onclick = ()=>document.getElementById('close').click();
 document.getElementById('close').onclick = ()=>{
   document.getElementById('detail').classList.remove('open'); highlight.clearLayers();
   document.querySelectorAll('.proj').forEach(b=>b.classList.remove('on'));
