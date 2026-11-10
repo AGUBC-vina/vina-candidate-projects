@@ -688,6 +688,7 @@ header .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .proj.on{background:#e3eef7;border-color:#b9d3e8}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .dot.sq{border-radius:3px}
+.hkey{display:flex;flex-direction:column;gap:2px;margin:0 0 4px 25px;font-size:12px;color:var(--muted)}.hkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;opacity:.75;vertical-align:-1px}
 .layers label{display:flex;gap:7px;align-items:center;padding:3px 0;cursor:pointer}
 .sw{width:18px;height:10px;flex:none;border-radius:2px}
 .base{display:flex;gap:6px;margin-top:4px}
@@ -771,6 +772,7 @@ document.querySelectorAll('.base button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.base button').forEach(x=>x.classList.toggle('on',x===b));
 });
 
+const HUC_COLORS={'18020157':'#7b61c4','18020158':'#2f9fb1','18020159':'#d9a520','18020104':'#c4607b'};
 // ---- reference layers
 const ref = {
   subbasin:{label:'Vina Subbasin',on:true,style:{color:'#111',weight:3,fill:false},sw:'#111'},
@@ -780,7 +782,7 @@ const ref = {
   rcrd:{label:'Rock Creek Reclamation District GSA',on:true,style:{color:'#7b3fa0',weight:2,fillColor:'#7b3fa0',fillOpacity:.12},sw:'#b48fcc'},
   durham:{label:'Durham Mutual service area',on:false,style:{color:'#2e8b57',weight:1.5,fillColor:'#2e8b57',fillOpacity:.15},sw:'#8cc5a5'},
   chico:{label:'City of Chico',on:false,style:{color:'#c27c0e',weight:1.5,fillColor:'#c27c0e',fillOpacity:.08},sw:'#e2be86'},
-  huc8:{label:'HUC-8 watersheds',on:false,style:{color:'#6a4fb3',weight:2.5,dashArray:'2 6',fill:false},sw:'#6a4fb3',tip:true},
+  huc8:{label:'HUC-8 watersheds',on:false,style:f=>{const c=HUC_COLORS[f.properties.name.split(' ')[1]]||'#8a8a8a';return {color:c,weight:2,opacity:.9,fillColor:c,fillOpacity:.16};},sw:'linear-gradient(90deg,#7b61c4 25%,#2f9fb1 25% 50%,#d9a520 50% 75%,#c4607b 75%)',tip:true},
   dac:{label:'Disadvantaged communities (DWR, census 2016-2020)',on:false,style:{color:'#b5481c',weight:1,fillColor:'#e07a4f',fillOpacity:.28},sw:'#e9a487',tip:true},
   floodplain:{label:'Rock Creek floodplain concept corridors',on:true,style:{color:'#2e8b57',weight:3,dashArray:'7 5',opacity:.9},sw:'#2e8b57',tip:true},
   ditch:{label:'Ditch reaches screened (green clear, amber needs a check)',on:false,style:f=>({color:f.properties.tier==='green'?'#1e9e4a':'#e09b13',weight:3,opacity:.9}),sw:'linear-gradient(90deg,#1e9e4a 50%,#e09b13 50%)'}
@@ -795,6 +797,9 @@ Object.entries(ref).forEach(([k,r])=>{
   lab.innerHTML = `<input type="checkbox" ${r.on?'checked':''}><span class="sw" style="background:${r.sw}"></span><span>${r.label}</span>`;
   lab.querySelector('input').onchange = e => e.target.checked ? lyr.addTo(map) : map.removeLayer(lyr);
   layersBox.appendChild(lab); r.input = lab.querySelector('input');
+  if(k==='huc8'){ const key=document.createElement('div'); key.className='hkey';
+    key.innerHTML=L_.huc8.features.map(f=>{const c=f.properties.name.split(' ')[1]; return `<span><i style="background:${HUC_COLORS[c]}"></i>${f.properties.name.replace(/^HUC-8 \d+ /,'')}</span>`}).join('');
+    layersBox.appendChild(key); }
 });
 function showRef(k){ if(!map.hasLayer(refLayers[k])){ refLayers[k].addTo(map); ref[k].input.checked=true; } }
 const fullBounds = refLayers.subbasin.getBounds();
